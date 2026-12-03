@@ -268,3 +268,13 @@ O worker principal v4 preserva os escopos, filtros, exclusões de admin/API e CS
 O cache `oba-premios-offline-v4` fica fora do prefixo limpo pelo worker v3. Durante a atualização, o HTML novo tenta o PNG transparente da marca e, se ele falhar, tenta o ícone local de 512 px. O worker anterior do Oba não prepara os ícones. Quando as duas URLs estiverem indisponíveis, o Splash usa uma miniatura do logotipo oficial incluída no bundle. Se faltar um recurso essencial, o worker novo interrompe a instalação e preserva o controlador ativo e o último fallback válido.
 
 Para rollback, use o deployment de Production que corresponde ao baseline `afa988be9c0cf2c5a8f413eb68dbf4614605c20e`. Teste o retorno no mesmo perfil, com o cache e a inscrição VIP preservados.
+
+## Candidata V2.3 — identidade e instalação do Oba Prêmios
+
+A adequação parte da base White Label integrada em `df31c62b0351015f5f4855b4ef921475df908a81`. A primeira renderização do Splash usa a arte local aprovada. O launcher só abre o destino comercial após receber settings atuais do tenant. O snapshot local e a atualização pelo formulário contêm apenas a identidade visual.
+
+O `logo_url` legado do Oba aponta para uma cópia do ícone quadrado. Esse objeto específico continua resolvendo para `/pwa/oba-premios-splash-logo.png`. A Central apresenta essa assinatura e o ícone quadrado em elementos distintos. O manifest conserva a identidade da instalação e atualiza seus ativos. O Apple Touch Icon único de 180×180 usa o ícone do tenant ou o PNG de contingência do próprio Oba.
+
+O worker v5 prepara o fallback público antes de ativar, preserva `oba-premios-offline-v4` e os caches legados declarados. Os caminhos e escopos dos workers OneSignal, App ID, inscrições, Welcome Notification e Clube VIP continuam sob a configuração do Oba. Os controles administrativos, MFA/AAL2 e callbacks permanecem no baseline do repositório.
+
+Em homologação, use o Preview protegido para a interface e os ativos de contingência. A atualização de uma instalação existente, as inscrições OneSignal e a navegação com settings reais devem ser conferidas na origem oficial durante a janela autorizada.
