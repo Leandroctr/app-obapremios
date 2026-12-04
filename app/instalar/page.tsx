@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { PwaInstallPage } from "@/components/pwa-install-page";
 import { getAppSettings } from "@/lib/app-settings.server";
-import { placeholderIcons, type AppSettings } from "@/lib/app-settings";
+import { getFallbackAppSettings, placeholderIcons, type AppSettings } from "@/lib/app-settings";
 import { getInstallUrl, type InstallBrand } from "@/lib/pwa-install";
 import { fallbackIcons } from "@/lib/pwa-icon-assets";
+import { resolvePwaIdentity } from "@/lib/pwa-identity";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +16,16 @@ const fallbackIconUrls = new Set([
 ]);
 
 function getInstallBrand(settings: AppSettings): InstallBrand {
+  const identity = resolvePwaIdentity(settings);
   return {
     name: settings.appShortName || settings.appName,
-    iconUrl: [settings.icon512Url, settings.icon192Url].find(
+    logoUrl: identity.logoUrl,
+    iconUrl: [identity.icon512Url, identity.icon192Url].find(
       (url) => url && !fallbackIconUrls.has(url),
     ) ?? fallbackIcons.icon512,
-    themeColor: settings.themeColor,
-    backgroundColor: settings.backgroundColor,
-    installUrl: getInstallUrl(settings.publicUrl),
+    themeColor: identity.themeColor,
+    backgroundColor: identity.backgroundColor,
+    installUrl: getInstallUrl(getFallbackAppSettings().publicUrl),
   };
 }
 

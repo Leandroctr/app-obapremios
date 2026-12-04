@@ -3,11 +3,10 @@
 import Image from "next/image";
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import type { AppSettings } from "@/lib/app-settings";
-import { fallbackIcons } from "@/lib/pwa-icon-assets";
+import { fallbackIcons, splashLogoUrl } from "@/lib/pwa-icon-assets";
+import { identityColor, publicImageUrl, resolvePwaIdentity } from "@/lib/pwa-identity";
 import { bundledSplashMark } from "@/lib/splash-offline-mark";
 import styles from "./native-splash.module.css";
-
-export const splashLogoUrl = "/pwa/oba-premios-splash-logo.png";
 
 export type SplashIdentity = Pick<AppSettings,
   "appName" | "logoUrl" | "icon512Url" | "splashImageUrl" |
@@ -24,23 +23,6 @@ type NativeSplashProps = {
   onRetry?: () => void;
   children?: ReactNode;
 };
-
-function imageSource(value: string) {
-  const source = value.trim();
-  return /^(?:https:\/\/|\/(?![/\\]))/i.test(source) ? source : "";
-}
-
-function getLogo(identity: SplashIdentity, offline: boolean) {
-  const configured = imageSource(identity.logoUrl);
-  // The historical upload uses the install icon as a logo. Later logo uploads take precedence.
-  if (offline || !configured || configured === identity.icon512Url.trim() ||
-      /(?:\/|-)oba\x2dicon\x2d512\.png(?:[?#]|$)/i.test(configured)) return splashLogoUrl;
-  return configured;
-}
-
-function safeColor(value: string, fallback: string) {
-  return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value) ? value : fallback;
-}
 
 function SplashMark({ logo, appName }: { logo: string; appName: string }) {
   const [source, setSource] = useState(logo);
@@ -74,11 +56,11 @@ export function NativeSplash({
   const titleId = useId();
   const Surface = preview ? "div" : "main";
   const Title = preview ? "h3" : "h1";
-  const logo = getLogo(identity, offline);
-  const artwork = offline ? "" : imageSource(identity.splashImageUrl);
+  const logo = offline ? splashLogoUrl : resolvePwaIdentity(identity).logoUrl;
+  const artwork = offline ? "" : publicImageUrl(identity.splashImageUrl);
   const style = {
-    "--splash-theme": safeColor(identity.themeColor, "#d17000"),
-    "--splash-background": safeColor(identity.backgroundColor, "#de0d12"),
+    "--splash-theme": identityColor(identity.themeColor, "#d17000"),
+    "--splash-background": identityColor(identity.backgroundColor, "#de0d12"),
   } as CSSProperties;
 
   return (

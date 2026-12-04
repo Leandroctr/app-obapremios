@@ -2,24 +2,21 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { OneSignalInitializer } from "@/components/onesignal-initializer";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
-import { getAppSettings } from "@/lib/app-settings.server";
-import { fallbackIcons } from "@/lib/pwa-icon-assets";
+import { getFallbackAppSettings } from "@/lib/app-settings";
+import { appleTouchIcon, fallbackIcons } from "@/lib/pwa-icon-assets";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getAppSettings();
+export function generateMetadata(): Metadata {
+  const settings = getFallbackAppSettings();
 
   return {
     title: settings.appName,
     description: settings.appDescription,
     applicationName: settings.appName,
     manifest: "/manifest.webmanifest",
-    metadataBase: settings.publicUrl ? new URL(settings.publicUrl) : undefined,
+    metadataBase: URL.canParse(settings.publicUrl) ? new URL(settings.publicUrl) : undefined,
     icons: {
       icon: settings.faviconUrl || fallbackIcons.favicon,
-      apple: {
-        url: settings.icon192Url || fallbackIcons.icon192,
-        sizes: "192x192",
-      },
+      apple: appleTouchIcon,
     },
     appleWebApp: {
       capable: true,
@@ -29,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export async function generateViewport(): Promise<Viewport> {
-  const settings = await getAppSettings();
+export function generateViewport(): Viewport {
+  const settings = getFallbackAppSettings();
 
   return {
     themeColor: settings.themeColor,
@@ -40,22 +37,13 @@ export async function generateViewport(): Promise<Viewport> {
   };
 }
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getAppSettings();
-
   return (
     <html lang="pt-BR">
-      <head>
-        <link
-          rel="apple-touch-icon"
-          sizes="192x192"
-          href={settings.icon192Url || fallbackIcons.icon192}
-        />
-      </head>
       <body>
         <ServiceWorkerRegister />
         <OneSignalInitializer />
